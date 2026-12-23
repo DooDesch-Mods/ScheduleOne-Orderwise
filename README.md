@@ -76,6 +76,10 @@ Install with r2modman / Gale from the Schedule I community; MelonLoader is pulle
   0.4.8 and your system on 0.4.7; `Language` in section `[DooDesch]` overrides it.
 - Other mods that redraw the deal entries on the HUD can clash with it.
 
+## Ideas welcome
+
+So far Orderwise only bundles your deals, and I'd like it to live up to its name someday. If there's something you want it to group or sort, tell me in the [Nexus comments](https://www.nexusmods.com/schedule1/mods/3519?tab=posts) or in a [GitHub issue](https://github.com/DooDesch-Mods/ScheduleOne-Orderwise/issues). No promises which ideas make it in.
+
 ## Credits
 
 This mod is written with help from generative AI tools (Anthropic Claude, OpenAI Codex).
