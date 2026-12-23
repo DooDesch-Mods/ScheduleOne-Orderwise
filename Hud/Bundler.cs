@@ -235,7 +235,7 @@ namespace Orderwise.Hud
             changed |= _view.Use(head);
             _view.SetCheck(head, false, false);
             head.Pulse = next.ExpiresIn < 120;
-            changed |= Write(head, L10n.T("Next: {0}", next.Customer) + " " + Status(next.ExpiresIn));
+            changed |= Write(head, L10n.T("Next: {0}", next.Customer) + " " + Status(next.ExpiresIn).Replace(' ', '\u00A0'));
 
             var detail = _view.RowAt(index + 1);
             changed |= _view.Use(detail);

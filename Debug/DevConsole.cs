@@ -2,6 +2,8 @@
 using HarmonyLib;
 using Il2CppScheduleOne;
 using Il2CppScheduleOne.Economy;
+using Il2CppScheduleOne.GameTime;
+using Il2CppScheduleOne.Map;
 using Il2CppScheduleOne.ItemFramework;
 using Il2CppScheduleOne.Product;
 using Il2CppScheduleOne.Product.Packaging;
@@ -20,6 +22,7 @@ namespace Orderwise.Debugging
         private const string Word = "orderwise";
         private static int _lastFrame = -1;
         private static string _lastSig = "";
+        private static int _dealt;
 
         private static void Say(string line) => Core.Log.Msg("[Dev] " + line);
 
@@ -54,30 +57,49 @@ namespace Orderwise.Debugging
             return true;
         }
 
-        // The path the game's own daily roll takes: an offer, then an acceptance for the running window.
+        // A written offer, accepted the way the game accepts one. The game's own offer roll depends on free meeting
+        // points and on the save's product list, so it cannot promise a number of deals.
         private static void Deals(int wanted)
         {
             var customers = Customer.UnlockedCustomers;
-            int now = NetworkSingleton<Il2CppScheduleOne.GameTime.TimeManager>.Instance.CurrentTime;
+            int now = NetworkSingleton<TimeManager>.Instance.CurrentTime;
             var window = now >= 600 && now < 1200 ? EDealWindow.Morning
                 : now >= 1200 && now < 1800 ? EDealWindow.Afternoon
                 : now >= 1800 ? EDealWindow.Night
                 : EDealWindow.LateNight;
-            int made = 0, busy = 0, refused = 0;
+
+            var products = new List<ProductDefinition>();
+            foreach (var list in new[] { ProductManager.ListedProducts, ProductManager.DiscoveredProducts })
+                for (int i = 0; i < list.Count && products.Count < 2; i++)
+                    if (list[i] != null && !products.Exists(p => p.ID == list[i].ID)) products.Add(list[i]);
+            var places = UnityEngine.Object.FindObjectsOfType<DeliveryLocation>();
+            if (products.Count == 0 || places.Length == 0) { Say($"deals: products={products.Count} places={places.Length}"); return; }
+
+            int[] units = { 2, 3, 5, 1, 4 };
+            int made = 0, busy = 0;
             for (int i = 0; i < customers.Count && made < wanted; i++)
             {
                 var customer = customers[i];
-                if (customer == null || customer.CurrentContract != null) { busy++; continue; }
+                if (customer == null || customer.CurrentContract != null || customer.AssignedDealer != null) { busy++; continue; }
                 try
                 {
-                    customer.ForceDealOffer();
-                    if (customer.OfferedContractInfo == null) { refused++; continue; }
-                    if (customer.ContractAccepted(window, true, null) != null) made++;
-                    else refused++;
+                    var entries = new ProductList();
+                    entries.entries.Add(new ProductList.Entry
+                    {
+                        ProductID = products[_dealt % products.Count].ID,
+                        Quantity = units[_dealt % units.Length],
+                        Quality = EQuality.Standard,
+                    });
+                    var place = places[_dealt % places.Length];
+                    var delivery = new QuestWindowConfig { IsEnabled = true };
+                    customer.OfferedContractInfo = new ContractInfo(100f, entries, place.GUID.ToString(), delivery, true, 1, 0, false);
+                    if (customer.ContractAccepted(window, true, null) == null) continue;
+                    made++;
+                    _dealt++;
                 }
-                catch (Exception e) { refused++; Say("customer " + i + ": " + e.Message); }
+                catch (Exception e) { Say("customer " + i + ": " + e.Message); }
             }
-            Say($"deals made={made} of {wanted} (unlocked {customers.Count}, busy {busy}, no offer {refused}, window {window})");
+            Say($"deals made={made} of {wanted} (unlocked {customers.Count}, busy {busy}, products {products.Count}, window {window})");
         }
 
         private static void Give(int lineIndex, int units)

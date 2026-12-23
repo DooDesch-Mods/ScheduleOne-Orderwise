@@ -12,7 +12,7 @@ python -I "$PSScriptRoot\orderwise_test.py" $slot --shots "$out\shots"
 $tests = $LASTEXITCODE
 
 python -I "$root\Workspace\tools\bridge\s1.py" --slot $slot run "orderwise reset"
-Start-Sleep -Seconds 6
+Start-Sleep -Seconds 8
 pwsh -NoProfile -File "$PSScriptRoot\clip.ps1" -Slot $slot -Out "$out\clip"
 $clip = $LASTEXITCODE
 

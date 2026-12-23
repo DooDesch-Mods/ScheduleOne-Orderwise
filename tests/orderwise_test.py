@@ -2,8 +2,8 @@
 
     python -I tests/orderwise_test.py <slot> [--shots <folder>]
 
-Every check prints PASS or FAIL; exit 1 when one failed. The deals are created through the game's own offer and
-acceptance path, so the run changes the loaded save in memory only.
+Every check prints PASS or FAIL; exit 1 when one failed. The deals are written offers accepted through the game,
+so the run changes the loaded save in memory only.
 """
 import os
 import re
@@ -20,7 +20,7 @@ RESULTS = []
 
 
 def s1(*args, timeout=90):
-    proc = subprocess.run([sys.executable, "-I", S1, "--slot", SLOT, *args], capture_output=True, text=True,
+    proc = subprocess.run([sys.executable, "-I", "-X", "utf8", S1, "--slot", SLOT, *args], capture_output=True, text=True,
                           encoding="utf-8", errors="replace", timeout=timeout)
     return (proc.stdout or "") + (proc.stderr or "")
 
@@ -52,7 +52,7 @@ def check(name, ok, detail=""):
 
 
 def log(pattern):
-    return [l for l in s1("log", "--grep", pattern, "-n", "4000").splitlines() if re.search(pattern, l)]
+    return [l for l in s1("log", "-n", "100000").splitlines() if re.search(pattern, l)]
 
 
 def shot(name):
@@ -108,10 +108,11 @@ run("key", 1.5)
 state, block, out = dump()
 check("the key folds it again", state.get("bundled") == "True" and state.get("parked") == state.get("deals"), str(state))
 
+pops = len(log(r"\[Sound\] pop"))
 run("deals 1", 2.5)
 state, block, out = dump()
 check("a new deal joins the block", state.get("parked") == "8" and any("+7 " in plain(t) for t in block), str(state))
-check("a new deal plays its sound", log(r"\[Sound\] pop"))
+check("a new deal plays its sound", len(log(r"\[Sound\] pop")) > pops)
 
 run("set carried off")
 state, block, out = dump()
@@ -127,7 +128,7 @@ run("set enabled on")
 
 run("deals 25", 4)
 state, block, out = dump()
-check("many deals stay cheap to read", state.get("bundled") == "True" and float(state.get("refresh", "99")) < 8.0,
+check("many deals stay cheap to read", state.get("bundled") == "True" and float(state.get("refresh", "99ms")[:-2]) < 8.0,
       str(state))
 shot("5-many")
 
