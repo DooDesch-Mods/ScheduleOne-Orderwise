@@ -38,9 +38,12 @@ namespace Orderwise.Hud
             }
         }
 
-        private const float PopSeconds = 0.5f;
+        // The game's own slide-in of an entry takes about this long; the block bounces once it has arrived.
+        private const float SlideSeconds = 0.35f;
+        private const float BounceSeconds = 0.9f;
+        private const float BigCheck = 2.3f;
         private const float SpringSeconds = 0.8f;
-        private const float CheckSeconds = 0.55f;
+        private const float CheckSeconds = 1.1f;
         private const float FlashSeconds = 1.4f;
         private const float CheckSize = 21f;
 
@@ -54,6 +57,7 @@ namespace Orderwise.Hud
         private Transform _icon;
         private Fx _fx;
         private float _popAt = -10f;
+        private bool _landing;
         private float _titleAt = -10f;
         private float _newAt = -1f;
         private int _newCount;
@@ -94,7 +98,7 @@ namespace Orderwise.Hud
             // The pop and the bumps grow from the left, where the text starts.
             SetPivot(root.GetComponent<RectTransform>(), new Vector2(0f, 1f));
             SetPivot(view._title.rectTransform, new Vector2(0f, 0.5f));
-            view._fx = Fx.Create(root.transform, view._shade, view._title);
+            view._fx = Fx.Create(root.transform, view._entries, view._title);
 
             root.SetActive(false);
             return view;
@@ -116,14 +120,16 @@ namespace Orderwise.Hud
             foreach (var row in _rows)
                 if (row.Root.activeSelf) Play(row.Animation, "Quest entry enter");
             if (!Preferences.Animations) return;
-            _popAt = Time.unscaledTime;
-            _root.transform.localScale = new Vector3(0.55f, 0.55f, 1f);
+            _popAt = Time.unscaledTime + SlideSeconds;
+            _landing = true;
         }
 
         internal void Hide()
         {
             _fx.Clear();
             _newAt = -1f;
+            _popAt = -10f;
+            _landing = false;
             foreach (var row in _rows) row.CelebrateAt = -1f;
             _root.SetActive(false);
         }
@@ -231,9 +237,15 @@ namespace Orderwise.Hud
         {
             float now = Time.unscaledTime;
 
-            float pop = Mathf.Clamp01((now - _popAt) / PopSeconds);
-            float block = pop >= 1f ? 1f : 0.55f + 0.45f * OvershootOut(pop);
+            float since = now - _popAt;
+            float block = 1f;
+            if (since >= 0f && since < BounceSeconds) block += 0.3f * Mathf.Exp(-4f * since) * Mathf.Sin(since * 14f);
             _root.transform.localScale = new Vector3(block, block, 1f);
+            if (_landing && since >= 0f)
+            {
+                _landing = false;
+                BurstAtIcon(Color.white, 10, 55f);
+            }
 
             if (_newAt >= 0f && now >= _newAt) Arrive();
 
@@ -265,10 +277,12 @@ namespace Orderwise.Hud
                 if (row.Check != null && row.Check.gameObject.activeSelf)
                 {
                     float t = Mathf.Clamp01((now - row.CheckAt) / CheckSeconds);
-                    // Lands from three times its size and turns upright.
-                    float size = t >= 1f ? 1f : 3f - 2f * OvershootOut(t);
-                    row.Check.rectTransform.localScale = new Vector3(size, size, 1f);
-                    row.Check.rectTransform.localRotation = Quaternion.Euler(0f, 0f, t >= 1f ? 0f : 60f * (1f - OvershootOut(t)));
+                    float size = CheckScale(t);
+                    var check = row.Check.rectTransform;
+                    check.localScale = new Vector3(size, size, 1f);
+                    check.localRotation = Quaternion.Euler(0f, 0f, t < 0.25f ? 70f * (1f - OvershootOut(t / 0.25f)) : 0f);
+                    // Grows away from the text.
+                    check.anchoredPosition = new Vector2(-14f - 11f * Mathf.Max(0f, size - 1f), -10f);
                 }
             }
 
@@ -284,8 +298,23 @@ namespace Orderwise.Hud
             var end = _title.rectTransform.TransformPoint(new Vector3(rect.xMin + _title.preferredWidth + 12f, rect.center.y, 0f));
             _fx.Plus(end, _newCount);
             _fx.Glow(left, _title.preferredWidth + 90f, rect.height + 4f, Fx.Gold, 1.6f);
+            BurstAtIcon(Fx.Gold, 12, 60f);
+        }
+
+        private void BurstAtIcon(Color color, int sparks, float reach)
+        {
             var icon = _iconHolder != null ? _iconHolder.GetComponent<RectTransform>() : null;
-            if (icon != null) _fx.Burst(icon.TransformPoint(icon.rect.center), Fx.Gold, 12, 60f);
+            if (icon != null) _fx.Burst(icon.TransformPoint(icon.rect.center), color, sparks, reach);
+        }
+
+        // Springs out to its big size, holds it, and settles back.
+        private static float CheckScale(float t)
+        {
+            if (t >= 1f) return 1f;
+            if (t < 0.25f) return BigCheck * Mathf.Max(0f, OvershootOut(t / 0.25f));
+            if (t < 0.65f) return BigCheck;
+            float back = (t - 0.65f) / 0.35f;
+            return Mathf.Lerp(BigCheck, 1f, back * back * (3f - 2f * back));
         }
 
         private void Sparkle(Row row)
@@ -296,7 +325,9 @@ namespace Orderwise.Hud
             var label = row.Label.rectTransform;
             var rect = label.rect;
             float width = Mathf.Min(row.Label.preferredWidth, rect.width);
-            _fx.Glow(label.TransformPoint(new Vector3(rect.xMin - 22f, rect.center.y, 0f)), width + 90f, rect.height + 6f, Fx.Mint, 1.7f);
+            var light = Fx.Mint;
+            light.a = 0.75f;
+            _fx.Glow(label.TransformPoint(new Vector3(rect.xMin - 22f, rect.center.y, 0f)), width + 90f, rect.height + 6f, light, 1.7f);
             if (row.Check == null) return;
             var check = row.Check.rectTransform;
             _fx.Burst(check.TransformPoint(check.rect.center), Fx.Mint, 22, 75f);

@@ -39,11 +39,12 @@ namespace Orderwise.Hud
         }
 
         /// <summary>One layer behind the block's text and one over it, both outside its layout.</summary>
-        internal static Fx Create(Transform root, Transform shade, TextMeshProUGUI title)
+        internal static Fx Create(Transform root, Transform entries, TextMeshProUGUI title)
         {
             var back = Layer(root, "Orderwise glow");
-            if (shade != null && shade.parent == root) back.SetSiblingIndex(shade.GetSiblingIndex() + 1);
-            else back.SetAsFirstSibling();
+            // In front of the shade, behind every text.
+            int text = Math.Min(Branch(root, title.transform), Branch(root, entries));
+            back.SetSiblingIndex(text == int.MaxValue ? 0 : text);
             var fx = new Fx(back, Layer(root, "Orderwise sparks"));
             fx._plus = UnityEngine.Object.Instantiate(title.gameObject, fx._front).GetComponent<TextMeshProUGUI>();
             var rect = fx._plus.rectTransform;
@@ -57,6 +58,13 @@ namespace Orderwise.Hud
             fx._plus.fontStyle = FontStyles.Bold;
             fx._plus.gameObject.SetActive(false);
             return fx;
+        }
+
+        // The position among root's children of the one that holds this part.
+        private static int Branch(Transform root, Transform part)
+        {
+            while (part != null && part.parent != root) part = part.parent;
+            return part != null ? part.GetSiblingIndex() : int.MaxValue;
         }
 
         private static RectTransform Layer(Transform root, string name)
