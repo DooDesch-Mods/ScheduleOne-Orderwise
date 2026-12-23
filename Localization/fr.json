@@ -1,0 +1,19 @@
+{
+  "{0} open deals": "{0} deals en cours",
+  "Next: {0}": "Prochain : {0}",
+  "+{0} more": "+{0} autres",
+  "Begins in {0} hrs": "Commence dans {0} h",
+  "Begins in {0} min": "Commence dans {0} min",
+  "Expires in {0} hrs": "Expire dans {0} h",
+  "Expires in {0} min": "Expire dans {0} min",
+  "Bundle the deal list": "Regrouper la liste des deals",
+  "Show one block on the HUD instead of an entry per deal.": "Un seul bloc à l'écran au lieu d'une ligne par deal.",
+  "Bundle from this many deals": "Regrouper à partir de ce nombre de deals",
+  "With fewer open deals the list stays as it is.": "Avec moins de deals en cours, la liste reste telle quelle.",
+  "Show carried and needed": "Afficher porté et demandé",
+  "Per product: packaged amount you carry and amount the deals ask for.": "Par produit : quantité emballée que tu portes et quantité demandée par les deals.",
+  "Key for the full list": "Touche pour la liste complète",
+  "Unfolds the normal deal list and folds it again.": "Déplie la liste normale des deals et la replie.",
+  "Sounds": "Sons",
+  "Short sounds that follow the game's volume sliders.": "Sons courts qui suivent les réglages de volume du jeu."
+}

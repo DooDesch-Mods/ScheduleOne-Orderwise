@@ -1,0 +1,19 @@
+{
+  "{0} open deals": "{0} 笔待完成交易",
+  "Next: {0}": "下一笔：{0}",
+  "+{0} more": "另有 {0} 笔",
+  "Begins in {0} hrs": "{0} 小时后开始",
+  "Begins in {0} min": "{0} 分钟后开始",
+  "Expires in {0} hrs": "{0} 小时后过期",
+  "Expires in {0} min": "{0} 分钟后过期",
+  "Bundle the deal list": "合并交易列表",
+  "Show one block on the HUD instead of an entry per deal.": "在界面上显示一个汇总块，而不是每笔交易一条。",
+  "Bundle from this many deals": "达到多少笔交易时合并",
+  "With fewer open deals the list stays as it is.": "待完成交易较少时，列表保持原样。",
+  "Show carried and needed": "显示携带量和需求量",
+  "Per product: packaged amount you carry and amount the deals ask for.": "按产品显示：你携带的已包装数量和交易需要的数量。",
+  "Key for the full list": "展开完整列表的按键",
+  "Unfolds the normal deal list and folds it again.": "展开普通交易列表，再次按下收起。",
+  "Sounds": "音效",
+  "Short sounds that follow the game's volume sliders.": "跟随游戏音量滑块的简短音效。"
+}

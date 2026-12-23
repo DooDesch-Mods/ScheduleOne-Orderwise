@@ -1,0 +1,19 @@
+{
+  "{0} open deals": "取引 {0}件",
+  "Next: {0}": "次: {0}",
+  "+{0} more": "他{0}件",
+  "Begins in {0} hrs": "{0}時間後に開始",
+  "Begins in {0} min": "{0}分後に開始",
+  "Expires in {0} hrs": "残り{0}時間",
+  "Expires in {0} min": "残り{0}分",
+  "Bundle the deal list": "取引リストをまとめる",
+  "Show one block on the HUD instead of an entry per deal.": "取引ごとの項目の代わりに、HUDに1つのブロックを表示します。",
+  "Bundle from this many deals": "まとめ始める取引数",
+  "With fewer open deals the list stays as it is.": "取引がこれより少ない場合、リストはそのままです。",
+  "Show carried and needed": "所持数と必要数を表示",
+  "Per product: packaged amount you carry and amount the deals ask for.": "商品ごと: 所持している包装済みの数と、取引に必要な数。",
+  "Key for the full list": "全リストを開くキー",
+  "Unfolds the normal deal list and folds it again.": "通常の取引リストを開閉します。",
+  "Sounds": "効果音",
+  "Short sounds that follow the game's volume sliders.": "ゲームの音量設定に従う短い効果音です。"
+}

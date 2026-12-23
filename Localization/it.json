@@ -1,0 +1,19 @@
+{
+  "{0} open deals": "{0} affari aperti",
+  "Next: {0}": "Prossimo: {0}",
+  "+{0} more": "+{0} altri",
+  "Begins in {0} hrs": "Inizia tra {0} h",
+  "Begins in {0} min": "Inizia tra {0} min",
+  "Expires in {0} hrs": "Scade tra {0} h",
+  "Expires in {0} min": "Scade tra {0} min",
+  "Bundle the deal list": "Raggruppa la lista degli affari",
+  "Show one block on the HUD instead of an entry per deal.": "Un solo blocco a schermo invece di una voce per affare.",
+  "Bundle from this many deals": "Raggruppa da questo numero di affari",
+  "With fewer open deals the list stays as it is.": "Con meno affari aperti la lista resta com'è.",
+  "Show carried and needed": "Mostra quanto hai e quanto serve",
+  "Per product: packaged amount you carry and amount the deals ask for.": "Per prodotto: quantità confezionata che porti e quantità richiesta dagli affari.",
+  "Key for the full list": "Tasto per la lista completa",
+  "Unfolds the normal deal list and folds it again.": "Apre la normale lista degli affari e la richiude.",
+  "Sounds": "Suoni",
+  "Short sounds that follow the game's volume sliders.": "Suoni brevi che seguono i cursori del volume del gioco."
+}
