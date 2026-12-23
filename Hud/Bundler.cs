@@ -78,12 +78,18 @@ namespace Orderwise.Hud
                     _lastContracts = count;
                     _nextRefresh = Time.unscaledTime + RefreshSeconds;
                     var watch = System.Diagnostics.Stopwatch.StartNew();
-                    Refresh();
+#if SNITCH
+                    using (Snitch.Api.Profiler.Sample("Orderwise.Refresh"))
+#endif
+                        Refresh();
                     LastRefreshMs = (float)watch.Elapsed.TotalMilliseconds;
                 }
 
                 if (Bundled)
                 {
+#if SNITCH
+                    using var frame = Snitch.Api.Profiler.Sample("Orderwise.Frame");
+#endif
                     WriteCounts();
                     _view.Animate();
                 }

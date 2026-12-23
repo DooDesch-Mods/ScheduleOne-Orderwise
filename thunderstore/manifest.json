@@ -1,0 +1,12 @@
+{
+  "name": "Orderwise",
+  "version_number": "1.0.0",
+  "website_url": "https://github.com/DooDesch-Mods/ScheduleOne-Orderwise",
+  "description": "From four open deals on, one HUD block instead of a long list: what you need and carry, and which deal ends first.",
+  "dependencies": [
+    "LavaGang-MelonLoader-0.7.3"
+  ],
+  "contributors": [
+    "DooDesch"
+  ]
+}
