@@ -10,7 +10,11 @@ $dll = Join-Path $mod 'bin\Debug\net6.0\Orderwise.dll'
 if (-not (Test-Path $dll)) { Write-Host "no DLL at $dll"; exit 1 }
 
 $until = (Get-Date).AddMinutes($WaitMinutes)
+# stage.ps1 does not count a reservation of slot 7 itself, so one held by another session is checked here.
+$reserved = Join-Path (Resolve-Path "$mod\..").Path '.s1mcp\game-limit\mptest7'
 while ($true) {
+    while ((Test-Path $reserved) -and (Get-Date) -lt $until) { Start-Sleep -Seconds 30 }
+    if (Test-Path $reserved) { Write-Host 'gave up: slot 7 stays reserved'; exit 4 }
     pwsh -NoProfile -File "$beta\stage.ps1" -Dlls $dll
     $staged = $LASTEXITCODE
     # 3: another session holds slot 7, 4: two test games already run.
