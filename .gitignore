@@ -1,5 +1,6 @@
 # Build output
 bin/
+tests/out/
 obj/
 
 # IDE

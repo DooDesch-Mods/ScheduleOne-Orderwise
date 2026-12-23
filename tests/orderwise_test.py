@@ -68,6 +68,7 @@ def shot(name):
         print("warn  no screenshot for " + name + ": " + out.strip()[:200])
 
 
+run("reset", 6)
 run("set enabled on")
 run("set threshold 4")
 run("set carried on")

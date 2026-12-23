@@ -43,9 +43,10 @@ namespace Orderwise.Debugging
                     case "done": Finish(int.TryParse(arg, out var count) ? count : 1); break;
                     case "key": Bundler.Toggle(); Say("key: expanded=" + Bundler.Expanded); break;
                     case "set": Set(arg, arg2); break;
+                    case "reset": Reset(); break;
                     case "dump": Dump(); break;
                     default:
-                        Say("orderwise deals <n> | give <line> <units, 0 = all needed> | done <n> | key | set threshold|enabled|carried|sounds <v> | dump");
+                        Say("orderwise deals <n> | give <line> <units, 0 = all needed> | done <n> | key | set threshold|enabled|carried|sounds <v> | reset | dump");
                         break;
                 }
             }
@@ -103,6 +104,28 @@ namespace Orderwise.Debugging
             int finished = 0;
             for (int i = 0; i < open.Count && finished < count; i++, finished++) open[i].Complete(true);
             Say("done: completed " + finished);
+        }
+
+        // A clean start for a check: no open deal of the player, no packaged product on the player.
+        private static void Reset()
+        {
+            var contracts = Contract.Contracts;
+            var open = new List<Contract>();
+            for (int i = 0; i < contracts.Count; i++)
+                if (contracts[i] != null && contracts[i].Dealer == null && contracts[i].State == EQuestState.Active)
+                    open.Add(contracts[i]);
+            foreach (var contract in open) contract.Complete(true);
+
+            var slots = PlayerSingleton<PlayerInventory>.Instance.hotbarSlots;
+            int cleared = 0;
+            for (int i = 0; i < slots.Count; i++)
+            {
+                var product = slots[i]?.ItemInstance?.TryCast<ProductItemInstance>();
+                if (product == null || product.AppliedPackaging == null) continue;
+                slots[i].ClearStoredInstance();
+                cleared++;
+            }
+            Say($"reset: completed {open.Count} deals, cleared {cleared} product slots");
         }
 
         private static void Set(string key, string value)
