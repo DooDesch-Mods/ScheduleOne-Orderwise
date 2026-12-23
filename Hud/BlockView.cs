@@ -126,6 +126,8 @@ namespace Orderwise.Hud
             UnityEngine.Object.DestroyImmediate(source);
             row.Label.color = Color.white;
             row.Label.richText = true;
+            // The number bump grows from the left edge, where the text starts.
+            row.Label.rectTransform.pivot = new Vector2(0f, 0.5f);
             go.SetActive(false);
             return row;
         }

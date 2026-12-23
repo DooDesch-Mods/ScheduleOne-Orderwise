@@ -1,4 +1,5 @@
 using DooDesch.Localization;
+using Il2CppScheduleOne.Persistence;
 using Il2CppScheduleOne.Quests;
 using Il2CppScheduleOne.UI;
 using Orderwise.Deals;
@@ -58,6 +59,7 @@ namespace Orderwise.Hud
             _nextRefresh = 0f;
             Counters.Clear();
             SeenDeals.Clear();
+            VanillaEntries.Forget();
             DealBoard.Forget();
             Assets.Reset();
         }
@@ -111,6 +113,12 @@ namespace Orderwise.Hud
         private static void Refresh()
         {
             if (!Singleton<HUD>.InstanceExists) return;
+            // A save that is still loading lists its contracts one by one; none of them is news.
+            if (Singleton<LoadManager>.InstanceExists && Singleton<LoadManager>.Instance.IsLoading)
+            {
+                _baseline = false;
+                return;
+            }
             _board = DealBoard.Read();
 
             bool wanted = Preferences.Enabled && _board.Deals.Count >= Preferences.BundleFrom;
@@ -127,16 +135,21 @@ namespace Orderwise.Hud
                 _view = BlockView.Create(container, _board.Next.Contract.IconPrefab);
 
             int first = int.MaxValue;
+            var counted = new HashSet<int>();
             foreach (var deal in _board.Deals)
             {
                 VanillaEntries.Park(deal.Hud);
+                counted.Add(deal.Hud.GetInstanceID());
                 first = Math.Min(first, deal.Hud.transform.GetSiblingIndex());
             }
+            VanillaEntries.UnparkDropped(counted);
 
             bool appeared = !_view.Visible;
             if (appeared)
             {
-                if (_view.Transform.GetSiblingIndex() > first) _view.Transform.SetSiblingIndex(first);
+                // The block takes the place of the first deal; moving down, its own slot no longer counts.
+                int own = _view.Transform.GetSiblingIndex();
+                _view.Transform.SetSiblingIndex(own < first ? first - 1 : first);
                 Counters.Clear();
             }
             Render(appeared);
@@ -156,9 +169,7 @@ namespace Orderwise.Hud
                 _view.Hide();
                 Core.Log.Msg("[Hud] normal deal list.");
             }
-            if (_board == null) return;
-            foreach (var deal in _board.Deals)
-                VanillaEntries.Unpark(deal.Hud);
+            VanillaEntries.UnparkAll();
         }
 
         // What was open at the last look, so only a deal that is new after that counts as new.
@@ -172,7 +183,7 @@ namespace Orderwise.Hud
         private static void Render(bool appeared)
         {
             bool newDeal = false;
-            if (_baseline && !appeared)
+            if (_baseline)
                 foreach (var deal in _board.Deals)
                     if (!SeenDeals.Contains(deal.Id)) newDeal = true;
 
@@ -207,9 +218,8 @@ namespace Orderwise.Hud
                     if (known)
                     {
                         row.PunchAt = now;
-                        if (newDeal) row.FlashAt = now;
                     }
-                    else if (newDeal) row.FlashAt = now;
+                    if (newDeal && !appeared) row.FlashAt = now;
                 }
 
                 bool justFilled = carried && enough && known && !wasEnough;

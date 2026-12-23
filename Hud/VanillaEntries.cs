@@ -1,3 +1,4 @@
+using Il2CppScheduleOne.Quests;
 using Il2CppScheduleOne.UI;
 using UnityEngine.UI;
 
@@ -14,12 +15,18 @@ namespace Orderwise.Hud
     {
         private const float OffScreen = -20000f;
 
+        private static readonly List<QuestHUDUI> Parked = new();
+
         internal static void Park(QuestHUDUI hud)
         {
             var rect = hud.GetComponent<RectTransform>();
             var element = hud.GetComponent<LayoutElement>();
             if (element == null) element = hud.gameObject.AddComponent<LayoutElement>();
-            element.ignoreLayout = true;
+            if (!element.ignoreLayout)
+            {
+                element.ignoreLayout = true;
+                Parked.Add(hud);
+            }
             var position = rect.anchoredPosition;
             if (position.x > OffScreen + 1f) rect.anchoredPosition = new Vector2(OffScreen, position.y);
         }
@@ -30,16 +37,33 @@ namespace Orderwise.Hud
             return element != null && element.ignoreLayout;
         }
 
-        /// <summary>Returns true when the entry had been parked.</summary>
-        internal static bool Unpark(QuestHUDUI hud)
+        /// <summary>Scene change: the entries are destroyed with the HUD.</summary>
+        internal static void Forget() => Parked.Clear();
+
+        /// <summary>Puts every parked entry back.</summary>
+        internal static void UnparkAll() => Unpark(_ => true);
+
+        /// <summary>
+        /// While bundled: an entry whose deal is still open but no longer counted (untracked in the journal, handed to
+        /// a dealer) goes back to the game. A finished deal stays parked until the game destroys its entry.
+        /// </summary>
+        internal static void UnparkDropped(HashSet<int> counted) =>
+            Unpark(hud => !counted.Contains(hud.GetInstanceID()) && hud.Quest != null && hud.Quest.State == EQuestState.Active);
+
+        private static void Unpark(Func<QuestHUDUI, bool> which)
         {
-            if (hud == null) return false;
-            var element = hud.GetComponent<LayoutElement>();
-            if (element == null || !element.ignoreLayout) return false;
-            element.ignoreLayout = false;
-            // Heights are not measured while an entry is out of the layout.
-            hud.UpdateUI();
-            return true;
+            for (int i = Parked.Count - 1; i >= 0; i--)
+            {
+                var hud = Parked[i];
+                if (hud == null) { Parked.RemoveAt(i); continue; }
+                if (!which(hud)) continue;
+                Parked.RemoveAt(i);
+                var element = hud.GetComponent<LayoutElement>();
+                if (element == null) continue;
+                element.ignoreLayout = false;
+                // Heights are not measured while an entry is out of the layout.
+                hud.UpdateUI();
+            }
         }
     }
 }
