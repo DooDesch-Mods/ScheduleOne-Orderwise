@@ -40,6 +40,10 @@
 - English, German, Spanish, French, Italian, Japanese, Portuguese and Chinese. On 0.4.7 it uses your system
   language; `Language` under `[DooDesch]` picks another.
 
+## Ideas welcome
+
+So far Orderwise only bundles your deals, and I'd like it to live up to its name someday. If there's something you want it to group or sort, tell me in the [Nexus comments](https://www.nexusmods.com/schedule1/mods/3519?tab=posts) or in a [GitHub issue](https://github.com/DooDesch-Mods/ScheduleOne-Orderwise/issues). No promises which ideas make it in.
+
 ## Community
 
 [![DooDesch Mods on Discord](https://mods.doodesch.de/img/card.svg)](https://mods.doodesch.de)
