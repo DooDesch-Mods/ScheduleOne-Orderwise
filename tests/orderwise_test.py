@@ -13,7 +13,8 @@ import sys
 import time
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
-S1 = os.path.join(ROOT, "Workspace", "tools", "bridge", "s1.py")
+# check048.ps1 points this at s1beta.py, which knows the 0.4.8 slot.
+S1 = os.environ.get("ORDERWISE_S1") or os.path.join(ROOT, "Workspace", "tools", "bridge", "s1.py")
 SLOT = sys.argv[1]
 SHOTS = sys.argv[sys.argv.index("--shots") + 1] if "--shots" in sys.argv else None
 RESULTS = []
