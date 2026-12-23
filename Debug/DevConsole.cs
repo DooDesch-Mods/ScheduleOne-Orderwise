@@ -80,7 +80,7 @@ namespace Orderwise.Debugging
             for (int i = 0; i < customers.Count && made < wanted; i++)
             {
                 var customer = customers[i];
-                if (customer == null || customer.CurrentContract != null || customer.AssignedDealer != null) { busy++; continue; }
+                if (customer == null || customer.CurrentContract != null) { busy++; continue; }
                 try
                 {
                     var entries = new ProductList();

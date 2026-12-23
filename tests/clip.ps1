@@ -9,7 +9,7 @@ $root = (Resolve-Path "$PSScriptRoot\..\..").Path
 
 pwsh -NoProfile -File "$root\Workspace\tools\film\window-size.ps1" -Slot $Slot -Width 1920 -Height 1080
 python -I "$root\Workspace\tools\film\film.py" --slot $Slot --out $Out --name orderwise --seconds 19 `
-    --pre "orderwise set threshold 4" --pre "orderwise set sounds on" --pre "orderwise deals 3" `
+    --pre "settime 700" --pre "orderwise set threshold 4" --pre "orderwise set sounds on" --pre "orderwise deals 3" `
     --at 2.5 "orderwise deals 4" `
     --at 6 "orderwise give 0" `
     --at 9.5 "orderwise deals 1" `
