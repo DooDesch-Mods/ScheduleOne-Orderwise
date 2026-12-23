@@ -74,6 +74,7 @@ run("set enabled on")
 run("set threshold 4")
 run("set carried on")
 run("set sounds on")
+run("set animations on")
 
 run("deals 3", 2.5)
 state, block, out = dump()
@@ -121,6 +122,14 @@ check("without the carried setting lines show amounts only",
       any(re.match(r"\d+x ", plain(t)) for t in block) and not any(re.match(r"\d+ / \d+ ", plain(t)) for t in block),
       " | ".join(plain(t) for t in block))
 run("set carried on")
+
+run("set animations off")
+run("set carried off")
+run("set carried on", 1.5)
+state, block, out = dump()
+check("with animations off the block is unchanged", state.get("bundled") == "True" and state.get("parked") == state.get("deals"),
+      str(state))
+run("set animations on")
 
 run("set enabled off")
 state, block, out = dump()

@@ -15,7 +15,7 @@ namespace Orderwise.Hud
     internal static class Bundler
     {
         private const float RefreshSeconds = 0.25f;
-        private const float CountSeconds = 0.45f;
+        private const float CountSeconds = 0.7f;
         private const string Grey = "#C0C0C0";
         private const string Green = "#5FD09A";
         private const string Orange = "#FFB43C";
@@ -28,7 +28,7 @@ namespace Orderwise.Hud
 
             internal (int needed, int carried) At(float now)
             {
-                float t = Mathf.Clamp01((now - StartedAt) / CountSeconds);
+                float t = Preferences.Animations ? Mathf.Clamp01((now - StartedAt) / CountSeconds) : 1f;
                 return (Mathf.RoundToInt(Mathf.Lerp(FromNeeded, Needed, t)), Mathf.RoundToInt(Mathf.Lerp(FromCarried, Carried, t)));
             }
         }
@@ -182,10 +182,11 @@ namespace Orderwise.Hud
 
         private static void Render(bool appeared)
         {
-            bool newDeal = false;
+            int added = 0;
             if (_baseline)
                 foreach (var deal in _board.Deals)
-                    if (!SeenDeals.Contains(deal.Id)) newDeal = true;
+                    if (!SeenDeals.Contains(deal.Id)) added++;
+            bool newDeal = added > 0;
 
             _view.SetTitle(L10n.T("{0} open deals", _board.Deals.Count));
 
@@ -215,17 +216,22 @@ namespace Orderwise.Hud
                     counter.Carried = line.Carried;
                     counter.StartedAt = now;
                     changed = true;
-                    if (known)
+                    if (known) row.Punch(0.22f);
+                    // Only the line a new deal adds to lights up.
+                    if (newDeal && !appeared && (!known || (int)counter.FromNeeded < line.Needed))
                     {
-                        row.PunchAt = now;
+                        row.Flash(Fx.Gold);
+                        row.Punch(0.3f);
                     }
-                    if (newDeal && !appeared) row.FlashAt = now;
                 }
 
                 bool justFilled = carried && enough && known && !wasEnough;
                 filled |= justFilled;
                 _view.SetCheck(row, carried && enough, justFilled || (appeared && enough));
                 WriteProduct(row, line, counter.At(now));
+                // A block that just appeared has popped first.
+                if (justFilled) _view.Celebrate(row, 0f);
+                else if (appeared && carried && enough) _view.Celebrate(row, 0.5f);
             }
 
             // The deal that ends first: who and how long, then what and where.
@@ -251,7 +257,7 @@ namespace Orderwise.Hud
             if (changed && !appeared) _view.Relayout();
             if (newDeal)
             {
-                _view.BopIcon();
+                _view.NewDeal(added, appeared ? 0.4f : 0f);
                 Sounds.Play(Sounds.Pop);
             }
             if (filled) Sounds.Play(Sounds.Done);

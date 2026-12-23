@@ -11,12 +11,15 @@ namespace Orderwise
         private static MelonPreferences_Entry<bool> _showCarried;
         private static MelonPreferences_Entry<KeyCode> _toggleKey;
         private static MelonPreferences_Entry<bool> _sounds;
+        private static MelonPreferences_Entry<bool> _animations;
 
         internal static bool Enabled { get => _enabled?.Value ?? true; set { if (_enabled != null) _enabled.Value = value; } }
         internal static int BundleFrom { get => Math.Max(1, _bundleFrom?.Value ?? 4); set { if (_bundleFrom != null) _bundleFrom.Value = value; } }
         internal static bool ShowCarried { get => _showCarried?.Value ?? true; set { if (_showCarried != null) _showCarried.Value = value; } }
         internal static KeyCode ToggleKey => _toggleKey?.Value ?? KeyCode.O;
         internal static bool Sounds { get => _sounds?.Value ?? true; set { if (_sounds != null) _sounds.Value = value; } }
+
+        internal static bool Animations { get => _animations?.Value ?? true; set { if (_animations != null) _animations.Value = value; } }
 
         internal static void Initialize()
         {
@@ -31,6 +34,8 @@ namespace Orderwise
                 L10n.T("Unfolds the normal deal list and folds it again."));
             _sounds = category.CreateEntry("Sounds", true, L10n.T("Sounds"),
                 L10n.T("Short sounds that follow the game's volume sliders."));
+            _animations = category.CreateEntry("Animations", true, L10n.T("Animations"),
+                L10n.T("Pops, sparks and counting numbers on the block."));
         }
     }
 }

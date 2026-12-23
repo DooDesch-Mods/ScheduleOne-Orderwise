@@ -49,7 +49,7 @@ namespace Orderwise.Debugging
                     case "reset": Reset(); break;
                     case "dump": Dump(); break;
                     default:
-                        Say("orderwise deals <n> | give <line> <units, 0 = all needed> | done <n> | key | set threshold|enabled|carried|sounds <v> | reset | dump");
+                        Say("orderwise deals <n> | give <line> <units, 0 = all needed> | done <n> | key | set threshold|enabled|carried|sounds|animations|language <v> | reset | dump");
                         break;
                 }
             }
@@ -159,6 +159,8 @@ namespace Orderwise.Debugging
                 case "enabled": Preferences.Enabled = on; break;
                 case "carried": Preferences.ShowCarried = on; break;
                 case "sounds": Preferences.Sounds = on; break;
+                case "animations": Preferences.Animations = on; break;
+                case "language": MelonLoader.MelonPreferences.GetEntry<string>("DooDesch", "Language").Value = value; break;
                 default: Say("set: unknown " + key); return;
             }
             Say("set " + key + " = " + value);

@@ -15,5 +15,7 @@
   "Key for the full list": "展开完整列表的按键",
   "Unfolds the normal deal list and folds it again.": "展开普通交易列表，再次按下收起。",
   "Sounds": "音效",
-  "Short sounds that follow the game's volume sliders.": "跟随游戏音量滑块的简短音效。"
+  "Short sounds that follow the game's volume sliders.": "跟随游戏音量滑块的简短音效。",
+  "Animations": "动画",
+  "Pops, sparks and counting numbers on the block.": "面板上的弹出、火花和数字滚动。"
 }

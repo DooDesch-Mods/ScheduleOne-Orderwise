@@ -55,6 +55,9 @@
 
   <ItemGroup>
     <EmbeddedResource Include="Assets\check.png" LogicalName="Orderwise.check.png" />
+    <EmbeddedResource Include="Assets\spark.png" LogicalName="Orderwise.spark.png" />
+    <EmbeddedResource Include="Assets\ring.png" LogicalName="Orderwise.ring.png" />
+    <EmbeddedResource Include="Assets\glow.png" LogicalName="Orderwise.glow.png" />
     <EmbeddedResource Include="Assets\pop.wav" LogicalName="Orderwise.pop.wav" />
     <EmbeddedResource Include="Assets\done.wav" LogicalName="Orderwise.done.wav" />
     <EmbeddedResource Include="Assets\fold.wav" LogicalName="Orderwise.fold.wav" />

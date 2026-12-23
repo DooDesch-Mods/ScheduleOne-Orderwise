@@ -11,7 +11,7 @@ namespace Orderwise.Hud
         internal const string Done = "done";  // a product is now carried in full
         internal const string Fold = "fold";  // list unfolded or folded
 
-        private const float Level = 0.55f;
+        private const float Level = 1f;
 
         private static readonly Dictionary<string, AudioClip> Clips = new();
         private static AudioSource _source;

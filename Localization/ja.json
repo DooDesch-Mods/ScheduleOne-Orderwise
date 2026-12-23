@@ -15,5 +15,7 @@
   "Key for the full list": "全リストを開くキー",
   "Unfolds the normal deal list and folds it again.": "通常の取引リストを開閉します。",
   "Sounds": "効果音",
-  "Short sounds that follow the game's volume sliders.": "ゲームの音量設定に従う短い効果音です。"
+  "Short sounds that follow the game's volume sliders.": "ゲームの音量設定に従う短い効果音です。",
+  "Animations": "アニメーション",
+  "Pops, sparks and counting numbers on the block.": "ブロックのポップ、火花、数字のカウントアップ。"
 }

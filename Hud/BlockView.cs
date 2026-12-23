@@ -18,15 +18,31 @@ namespace Orderwise.Hud
             internal Animation Animation;
             internal Image Check;
             internal float PunchAt = -10f;
+            internal float PunchSize;
             internal float CheckAt = -10f;
             internal float FlashAt = -10f;
+            internal Color FlashColor;
+            internal float CelebrateAt = -1f;
             internal bool Pulse;
+
+            internal void Punch(float size)
+            {
+                PunchAt = Time.unscaledTime;
+                PunchSize = size;
+            }
+
+            internal void Flash(Color color)
+            {
+                FlashAt = Time.unscaledTime;
+                FlashColor = color;
+            }
         }
 
-        private const float PunchSeconds = 0.35f;
-        private const float CheckSeconds = 0.4f;
-        private const float FlashSeconds = 0.9f;
-        private static readonly Color FlashColor = new Color(1f, 0.82f, 0.35f, 1f);
+        private const float PopSeconds = 0.5f;
+        private const float SpringSeconds = 0.8f;
+        private const float CheckSeconds = 0.55f;
+        private const float FlashSeconds = 1.4f;
+        private const float CheckSize = 21f;
 
         private GameObject _root;
         private TextMeshProUGUI _title;
@@ -35,6 +51,12 @@ namespace Orderwise.Hud
         private VerticalLayoutGroup _layout;
         private Animation _animation;
         private Transform _iconHolder;
+        private Transform _icon;
+        private Fx _fx;
+        private float _popAt = -10f;
+        private float _titleAt = -10f;
+        private float _newAt = -1f;
+        private int _newCount;
         private readonly List<Row> _rows = new();
 
         internal bool Alive => _root != null;
@@ -65,18 +87,26 @@ namespace Orderwise.Hud
             {
                 var icon = UnityEngine.Object.Instantiate(iconPrefab.gameObject, view._iconHolder);
                 icon.GetComponent<RectTransform>().sizeDelta = new Vector2(20f, 20f);
+                view._icon = icon.transform;
             }
             else Core.Log.Warning("[Hud] the deal icon is missing, the block has none.");
+
+            // The pop and the bumps grow from the left, where the text starts.
+            SetPivot(root.GetComponent<RectTransform>(), new Vector2(0f, 1f));
+            SetPivot(view._title.rectTransform, new Vector2(0f, 0.5f));
+            view._fx = Fx.Create(root.transform, view._shade, view._title);
 
             root.SetActive(false);
             return view;
         }
 
-        internal void Destroy()
+        // Moving the pivot alone would move the picture with it.
+        private static void SetPivot(RectTransform rect, Vector2 pivot)
         {
-            if (_root != null) UnityEngine.Object.Destroy(_root);
-            _root = null;
-            _rows.Clear();
+            var shift = pivot - rect.pivot;
+            var size = rect.rect.size;
+            rect.pivot = pivot;
+            rect.anchoredPosition += new Vector2(shift.x * size.x, shift.y * size.y);
         }
 
         internal void Show()
@@ -85,9 +115,18 @@ namespace Orderwise.Hud
             Play(_animation, "Quest enter");
             foreach (var row in _rows)
                 if (row.Root.activeSelf) Play(row.Animation, "Quest entry enter");
+            if (!Preferences.Animations) return;
+            _popAt = Time.unscaledTime;
+            _root.transform.localScale = new Vector3(0.55f, 0.55f, 1f);
         }
 
-        internal void Hide() => _root.SetActive(false);
+        internal void Hide()
+        {
+            _fx.Clear();
+            _newAt = -1f;
+            foreach (var row in _rows) row.CelebrateAt = -1f;
+            _root.SetActive(false);
+        }
 
         internal void SetTitle(string text)
         {
@@ -143,31 +182,40 @@ namespace Orderwise.Hud
             if (row.Check == null) row.Check = CreateCheck(row.Label.transform);
             if (row.Check == null) return;
             row.Check.gameObject.SetActive(true);
-            if (pop) row.CheckAt = Time.unscaledTime;
+            if (pop && Preferences.Animations) row.CheckAt = Time.unscaledTime;
         }
 
         private static Image CreateCheck(Transform parent)
         {
-            var sprite = Assets.CheckSprite();
+            var sprite = Assets.Sprite("check.png");
             if (sprite == null) return null;
             var go = new GameObject("Orderwise check");
             var rect = go.AddComponent<RectTransform>();
             rect.SetParent(parent, false);
             rect.anchorMin = rect.anchorMax = new Vector2(0f, 1f);
             rect.pivot = new Vector2(0.5f, 0.5f);
-            rect.sizeDelta = new Vector2(16f, 16f);
-            rect.anchoredPosition = new Vector2(-13f, -10f);
+            rect.sizeDelta = new Vector2(CheckSize, CheckSize);
+            rect.anchoredPosition = new Vector2(-14f, -10f);
             var image = go.AddComponent<Image>();
             image.sprite = sprite;
-            image.color = new Color(0.37f, 0.82f, 0.6f, 1f);
+            image.color = new Color(0.37f, 0.9f, 0.6f, 1f);
             image.raycastTarget = false;
             return image;
         }
 
-        internal void BopIcon()
+        /// <summary>A product is carried in full: the line lights up and springs, sparks fly from its tick.</summary>
+        internal void Celebrate(Row row, float delay)
         {
-            var bop = _iconHolder != null ? _iconHolder.GetComponent<Animation>() : null;
-            if (bop != null) bop.Play();
+            if (!Preferences.Animations) return;
+            row.CelebrateAt = Time.unscaledTime + delay;
+        }
+
+        /// <summary>Deals that were not there before: "+n" drops in beside the title.</summary>
+        internal void NewDeal(int count, float delay)
+        {
+            if (!Preferences.Animations) return;
+            _newCount = count;
+            _newAt = Time.unscaledTime + delay;
         }
 
         internal void Relayout()
@@ -178,32 +226,95 @@ namespace Orderwise.Hud
             if (parent != null) LayoutRebuilder.MarkLayoutForRebuild(parent);
         }
 
-        /// <summary>Per frame: the number bump, the tick pop, the flash of a new order and the pulse of a tight deadline.</summary>
+        /// <summary>Per frame: the pop of the block, the springs, the flashes, the sparks and the pulse of a tight deadline.</summary>
         internal void Animate()
         {
             float now = Time.unscaledTime;
+
+            float pop = Mathf.Clamp01((now - _popAt) / PopSeconds);
+            float block = pop >= 1f ? 1f : 0.55f + 0.45f * OvershootOut(pop);
+            _root.transform.localScale = new Vector3(block, block, 1f);
+
+            if (_newAt >= 0f && now >= _newAt) Arrive();
+
+            float title = 1f + Spring(now - _titleAt, 0.3f);
+            _title.rectTransform.localScale = new Vector3(title, title, 1f);
+            if (_icon != null)
+            {
+                float icon = 1f + Spring(now - _titleAt, 0.8f);
+                _icon.localScale = new Vector3(icon, icon, 1f);
+            }
+
             foreach (var row in _rows)
             {
                 if (!row.Root.activeSelf) continue;
+                if (row.CelebrateAt >= 0f && now >= row.CelebrateAt) Sparkle(row);
 
-                float punch = Mathf.Clamp01((now - row.PunchAt) / PunchSeconds);
-                float scale = 1f + 0.12f * Mathf.Sin(punch * Mathf.PI);
-                row.Label.rectTransform.localScale = new Vector3(scale, scale, 1f);
-
+                float scale = 1f + Spring(now - row.PunchAt, row.PunchSize);
                 var color = Color.white;
                 float flash = Mathf.Clamp01((now - row.FlashAt) / FlashSeconds);
-                if (flash < 1f) color = Color.Lerp(FlashColor, Color.white, flash);
-                if (row.Pulse) color.a = 0.7f + 0.3f * Mathf.Cos(now * 4f);
+                if (flash < 1f) color = Color.Lerp(row.FlashColor, Color.white, flash * flash);
+                if (row.Pulse && Preferences.Animations)
+                {
+                    color.a = 0.7f + 0.3f * Mathf.Cos(now * 4f);
+                    scale += 0.025f * (1f - Mathf.Cos(now * 4f));
+                }
+                row.Label.rectTransform.localScale = new Vector3(scale, scale, 1f);
                 row.Label.color = color;
 
                 if (row.Check != null && row.Check.gameObject.activeSelf)
                 {
                     float t = Mathf.Clamp01((now - row.CheckAt) / CheckSeconds);
-                    // Overshoots to 1.35 and settles at 1.
-                    float size = t >= 1f ? 1f : Mathf.Sin(t * Mathf.PI * 0.5f) + 0.5f * Mathf.Sin(t * Mathf.PI);
+                    // Lands from three times its size and turns upright.
+                    float size = t >= 1f ? 1f : 3f - 2f * OvershootOut(t);
                     row.Check.rectTransform.localScale = new Vector3(size, size, 1f);
+                    row.Check.rectTransform.localRotation = Quaternion.Euler(0f, 0f, t >= 1f ? 0f : 60f * (1f - OvershootOut(t)));
                 }
             }
+
+            _fx.Update(now);
+        }
+
+        private void Arrive()
+        {
+            _newAt = -1f;
+            _titleAt = Time.unscaledTime;
+            var rect = _title.rectTransform.rect;
+            var left = _title.rectTransform.TransformPoint(new Vector3(rect.xMin, rect.center.y, 0f));
+            var end = _title.rectTransform.TransformPoint(new Vector3(rect.xMin + _title.preferredWidth + 12f, rect.center.y, 0f));
+            _fx.Plus(end, _newCount);
+            _fx.Glow(left, _title.preferredWidth + 90f, rect.height + 4f, Fx.Gold, 1.6f);
+            var icon = _iconHolder != null ? _iconHolder.GetComponent<RectTransform>() : null;
+            if (icon != null) _fx.Burst(icon.TransformPoint(icon.rect.center), Fx.Gold, 12, 60f);
+        }
+
+        private void Sparkle(Row row)
+        {
+            row.CelebrateAt = -1f;
+            row.Punch(0.4f);
+            row.Flash(Fx.Mint);
+            var label = row.Label.rectTransform;
+            var rect = label.rect;
+            float width = Mathf.Min(row.Label.preferredWidth, rect.width);
+            _fx.Glow(label.TransformPoint(new Vector3(rect.xMin - 22f, rect.center.y, 0f)), width + 90f, rect.height + 6f, Fx.Mint, 1.7f);
+            if (row.Check == null) return;
+            var check = row.Check.rectTransform;
+            _fx.Burst(check.TransformPoint(check.rect.center), Fx.Mint, 22, 75f);
+        }
+
+        // A damped swing that starts outwards: out, a little in, rest.
+        private static float Spring(float age, float size)
+        {
+            if (age < 0f || age >= SpringSeconds || !Preferences.Animations) return 0f;
+            return size * Mathf.Exp(-5f * age) * Mathf.Sin(age * 17f);
+        }
+
+        // Runs from 0 to 1 and past it before it settles.
+        private static float OvershootOut(float t)
+        {
+            const float c = 2.2f;
+            float u = t - 1f;
+            return 1f + (c + 1f) * u * u * u + c * u * u;
         }
 
         private static void Play(Animation animation, string clip)
