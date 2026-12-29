@@ -4,6 +4,8 @@
 
 **Download:** [Nexus Mods](https://www.nexusmods.com/schedule1/mods/3519) · [Thunderstore](https://thunderstore.io/c/schedule-i/p/DooDesch/Orderwise/) · [GitHub Releases](https://github.com/DooDesch-Mods/ScheduleOne-Orderwise/releases)
 
+> 🕕 **Updates on Thunderstore:** To avoid flooding Thunderstore with small releases, I upload there at most once a day, so it can be a bit behind. If you want the newest version right away, get it from [Nexus Mods](https://www.nexusmods.com/schedule1/mods/3519) or [GitHub](https://github.com/DooDesch-Mods/ScheduleOne-Orderwise/releases/latest).
+
 > Too many open deals and the list runs down your whole screen? From four deals on, Orderwise shows them as one block.
 
 ![Version](https://img.shields.io/badge/version-1.0.0-blue)
