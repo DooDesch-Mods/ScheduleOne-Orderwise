@@ -82,6 +82,21 @@ Install with r2modman / Gale from the Schedule I community; MelonLoader is pulle
 
 So far Orderwise only bundles your deals, and I'd like it to live up to its name someday. If there's something you want it to group or sort, tell me in the [Nexus comments](https://www.nexusmods.com/schedule1/mods/3519?tab=posts) or in a [GitHub issue](https://github.com/DooDesch-Mods/ScheduleOne-Orderwise/issues). No promises which ideas make it in.
 
+## Build it yourself
+
+You need Windows, the [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0), and Schedule I with MelonLoader and
+this mod's requirements installed. Start the game once with them, then run this in an empty folder:
+
+```powershell
+git clone https://github.com/DooDesch-Mods/ScheduleOne-Stash Stash
+git clone https://github.com/DooDesch-Mods/ScheduleOne-Orderwise
+powershell -ExecutionPolicy Bypass -File Stash/tools/copy-game-libs.ps1 -GameRoot "C:\Program Files (x86)\Steam\steamapps\common\Schedule I"
+dotnet build ScheduleOne-Orderwise -c Release
+```
+
+The DLL is in `ScheduleOne-Orderwise/bin/Release/net6.0/`. [Stash](https://github.com/DooDesch-Mods/ScheduleOne-Stash) holds the build files my mods share, and the
+script copies the DLLs you need out of your own game. Pull requests are welcome.
+
 ## Credits
 
 This mod is written with help from generative AI tools (Anthropic Claude, OpenAI Codex).
